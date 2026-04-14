@@ -1,0 +1,82 @@
+<section class="expense-list-container">
+    <div class="expense-list-header">
+        <div class="expense-list-title">
+            <h2>Lista de gastos</h2>
+            <p>Administra tus movimientos diarios y ten un mejor orden en tu vida</p>
+        </div>
+        <div class="expense-list-button-add-container">
+            <button (click)="addExpenseModal()" class="expense-list-button-add">Añadir Ingreso</button>
+        </div>
+    </div>
+    <div class="expense-list-content">
+        <table class="expense-list-table">
+                <tr class="expense-list-tablerow-head">
+                    <th class="expense-list-tableminihead">ID</th>
+                    <th class="expense-list-tableminihead">Descripcion</th>
+                    <th class="expense-list-tableminihead">Monto</th>
+                    <th class="expense-list-tableminihead">Fecha de Gasto</th>
+                    <th class="expense-list-tableminihead">Categoria</th>
+                    <th class="expense-list-tableminihead">Acciones</th>
+                </tr>
+            @for(expense of expenses(); track expense.id){
+                <tr class="expense-list-tablerow">
+                    <td class="expense-list-description"><strong>{{expense.id}}</strong></td>
+                    <td class="expense-list-description">{{expense.description}}</td>
+                    <td class="expense-list-description"><strong>${{expense.amount}}</strong></td>
+                    <td class="expense-list-description">{{expense.date}}</td>
+                    <td class="expense-list-description">
+                        <p [ngStyle]="{'background-color': categoryColorOptions[expense.category.toLowerCase()]}" class="expense-list-description-category">{{expense.category}}</p>
+                    </td>
+                    <td class="expense-list-description">
+                        <mat-icon (click)="deleteExpense(expense.id)">delete</mat-icon>
+                        <mat-icon (click)="updateExpenseModal(expense.id)" >edit</mat-icon> 
+                    </td>
+                </tr>
+            }
+        </table>
+    </div>
+    @if(openedAddExpense){
+        <section class="addExpense-modalWindow-container">
+            <div class="addExpense-modalWindow-title-container">
+                <h2 class="addExpense-modalWindow-title">{{formMessage}}</h2>
+            </div>
+            <div class="addExpense-modalWindow-input-container">
+                <form (ngSubmit)="changeExpenseList(sendType)" class="addExpense-modalWindow-form" [formGroup] = "formAddExpense">
+                    <div class="addExpense-modalWindow-description-container">
+                        <label for="description">Descripcion   
+                            <input formControlName = "description" type="text" name="description" id="description">
+                        </label>
+                        @if(formAddExpense.get('description')?.touched && formAddExpense.get('description')?.invalid){
+                            <p [ngStyle]="{'text-align':'center'}">Este campo es obligatorio</p>
+                        }
+                    </div>
+                    <div class="addExpense-modalWindow-amount-container">
+                        <label for="amount">Monto   
+                            <input formControlName = "amount" type="number" name="amount" id="amount">
+                        </label>
+                        <label for="date">Fecha   
+                            <input formControlName = "date" type="date" name="date" id="date">
+                        </label>
+                    </div>
+                    <div class="addExpense-modalWindow-category-container">
+                       <label for="category">Categoría
+                            <select formControlName="category" id="category" name="category">
+                                <option value="">Selecciona una categoría</option>
+                                <option value="comida">🍔 Comida</option>
+                                <option value="transporte">🚗 Transporte</option>
+                                <option value="diversión">🎮 Diversión</option>
+                                <option value="facturas">🧾 Facturas</option>
+                                <option value="hogar">🏠 Hogar</option>
+                                <option value="otros">📦 Otros</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="addExpense-modalWindow-send-container">
+                        <button type="button" (click)="addExpenseModal()" class="sendButton">Cancelar</button>
+                        <button type="submit" class="sendButton">{{sendType}}</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    }
+</section>
